@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THE GROCERY — Price Comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f4ecd8;
+    --cream-dark: #e8dfc7;
+    --ink: #1a1a1a;
+    --ink-soft: #2d2a24;
+    --muted: #6b6558;
+    --paper: #fdfcf7;
+    --red: #c2410c;
+    --red-dark: #9a3412;
+    --green: #365314;
+    --gold: #b45309;
+    --line: #c9beac;
+    --line-soft: #ddd2bd;
+    --shadow: 0 1px 0 rgba(0,0,0,0.04), 0 2px 6px rgba(26,26,26,0.08);
+    --shadow-lg: 0 4px 14px rgba(26,26,26,0.12), 0 2px 4px rgba(26,26,26,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Fraunces', Georgia, serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    font-feature-settings: "ss01", "ss02";
+  }
+
+  /* Paper texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.35;
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        transparent 0,
+        transparent 2px,
+        rgba(139,117,85,0.03) 2px,
+        rgba(139,117,85,0.03) 4px
+      );
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 24px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* =========== HEADER (EDITORIAL) =========== */
+  .masthead {
+    border-top: 3px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding: 16px 0 14px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+  }
+  .masthead .issue { font-weight: 500; }
+  .masthead .date { font-weight: 500; }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 48px;
+    padding: 20px 0 12px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: 'opsz' 144;
+    font-size: clamp(48px, 11vw, 110px);
+    font-weight: 900;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+  .hero h1 .amp {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--red);
+  }
+  .hero .tagline {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(16px, 2.2vw, 22px);
+    color: var(--muted);
+    margin-top: 6px;
+    font-weight: 400;
+  }
+  .hero .ornament {
+    font-size: 22px;
+    color: var(--red);
+    margin: 16px 0 0;
+    letter-spacing: 0.8em;
+  }
+
+  /* =========== SEARCH BAR =========== */
+  .search-section {
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    padding: 28px 24px 22px;
+    margin-bottom: 36px;
+    box-shadow: 8px 8px 0 var(--ink);
+    position: relative;
+  }
+
+  .search-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .search-label .count {
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 0;
+    border: 2px solid var(--ink);
+    background: var(--cream);
+  }
+  #searchInput {
+    flex: 1;
+    padding: 18px 22px;
+    border: none;
+    background: transparent;
+    font-family: 'Fraunces', serif;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 500;
+    color: var(--ink);
+    outline: none;
+    min-width: 0;
+    font-variation-settings: 'opsz' 72;
+  }
+  #searchInput::placeholder {
+    color: var(--muted);
+    font-style: italic;
+    font-family: 'Instrument Serif', serif;
+  }
+
+  .search-btn {
+    padding: 0 28px;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: background 0.12s;
+    white-space: nowrap;
+  }
+  .search-btn:hover { background: var(--red); }
+  .search-btn:active { background: var(--red-dark); }
+
+  .quick-picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+    align-items: center;
+  }
+  .quick-label {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .chip {
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--ink-soft);
+    transition: all 0.12s;
+  }
+  .chip:hover {
+    background: var(--ink);
+    color: var(--cream);
+    border-color: var(--ink);
+    transform: translateY(-1px);
+  }
+
+  /* =========== POPUP NOTICE =========== */
+  .notice {
+    background: #fff4d6;
+    border: 1px solid var(--gold);
+    border-left: 4px solid var(--gold);
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-family: 'Fraunces', serif;
+    display: none;
+  }
+  .notice.show { display: block; }
+
+  /* =========== SECTION HEADERS =========== */
+  .section {
+    margin-bottom: 44px;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .section-title-group { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(22px, 3.5vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    font-variation-settings: 'opsz' 96;
+  }
+  .section-title .mark {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+  }
+  .section-sub {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .section-toggle {
+    background: transparent;
+    border: 1px solid var(--ink);
+    padding: 7px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    color: var(--ink);
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+  .section-toggle:hover { background: var(--ink); color: var(--cream); }
+
+  /* =========== STORE CARDS =========== */
+  .stores-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .store-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 20px 20px 18px;
+    position: relative;
+    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .store-card.enabled {
+    border-color: var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    background: var(--paper);
+  }
+  .store-card.disabled {
+    opacity: 0.45;
+    background: transparent;
+  }
+  .store-card:hover {
+    transform: translate(-2px, -2px);
+  }
+  .store-card.enabled:hover {
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+
+  /* Accent stripe on top */
+  .store-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--accent, var(--muted));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .store-card.enabled::before { transform: scaleX(1); }
+
+  .store-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .store-mark {
+    width: 42px;
+    height: 42px;
+    background: var(--accent, var(--ink));
+    color: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 900;
+    font-variation-settings: 'opsz' 144;
+  }
+
+  .toggle {
+    position: relative;
+    display: inline-block;
+    width: 42px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: var(--cream-dark);
+    border: 1px solid var(--ink);
+    transition: 0.2s;
+  }
+  .slider::before {
+    position: absolute;
+    content: "";
+    height: 14px;
+    width: 14px;
+    left: 3px;
+    bottom: 3px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    transition: 0.2s;
+  }
+  .toggle input:checked + .slider { background: var(--ink); }
+  .toggle input:checked + .slider::before {
+    transform: translateX(19px);
+    background: var(--cream);
+  }
+
+  .store-name {
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+    font-variation-settings: 'opsz' 96;
+  }
+  .store-note {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.35;
+    margin-bottom: 14px;
+    min-height: 38px;
+  }
+
+  .store-action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .store-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .store-go {
+    background: transparent;
+    border: none;
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0;
+    transition: color 0.12s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .store-go:hover { color: var(--red); }
+  .store-go .arrow { transition: transform 0.2s; }
+  .store-go:hover .arrow { transform: translateX(3px); }
+
+  /* =========== RECENT =========== */
+  .recent-section {
+    margin-top: 40px;
+    padding: 24px;
+    border: 1px dashed var(--line);
+    background: transparent;
+  }
+  .recent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .recent-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+  }
+  .clear-btn {
+    background: transparent;
+    border: none;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .clear-btn:hover { color: var(--red); }
+  .recent-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .recent-chip {
+    padding: 6px 14px;
+    background: var(--cream-dark);
+    border: none;
+    font-family: 'Fraunces', serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .recent-chip:hover { background: var(--ink); color: var(--cream); }
+
+  /* =========== FOOTER =========== */
+  .colophon {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 3px double var(--ink);
+    text-align: center;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .colophon .small {
+    font-family: 'JetBrains Mono', monospace;
+    font-style: normal;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    margin-top: 6px;
+    opacity: 0.6;
+  }
+
+  /* =========== ANIMATIONS =========== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero, .search-section, .section {
+    animation: fadeUp 0.5s ease-out backwards;
+  }
+  .hero { animation-delay: 0.05s; }
+  .search-section { animation-delay: 0.15s; }
+  .section:nth-of-type(3) { animation-delay: 0.25s; }
+  .section:nth-of-type(4) { animation-delay: 0.32s; }
+  .section:nth-of-type(5) { animation-delay: 0.39s; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .store-card {
+    animation: popIn 0.35s ease-out backwards;
+  }
+
+  /* =========== MOBILE =========== */
+  @media (max-width: 640px) {
+    .container { padding: 16px 16px 60px; }
+    .masthead { font-size: 9px; }
+    .search-section { padding: 22px 18px 18px; box-shadow: 4px 4px 0 var(--ink); }
+    .search-row { flex-direction: column; border-width: 2px; }
+    #searchInput { padding: 16px 18px; font-size: 22px; }
+    .search-btn {
+      padding: 16px;
+      border-top: 2px solid var(--ink);
+      width: 100%;
+    }
+    .stores-grid { grid-template-columns: 1fr; gap: 12px; }
+    .store-card.enabled { box-shadow: 3px 3px 0 var(--ink); }
+    .section-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .section-toggle { align-self: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- MASTHEAD -->
+  <div class="masthead">
+    <span class="issue">VOL. 01 · OKLAHOMA CITY EDITION</span>
+    <span class="date" id="todayDate"></span>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>THE GROCERY</h1>
+    <div class="tagline">a field guide for the price-conscious shopper</div>
+    <div class="ornament">· · ·</div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-section">
+    <div class="search-label">
+      <span>Search the Market</span>
+      <span>Opening <span class="count" id="enabledCount">0</span> stores</span>
+    </div>
+    <div class="search-row">
+      <input type="text" id="searchInput" placeholder="onions, bread, eggs…" autofocus />
+      <button class="search-btn" onclick="searchAll()">Search All</button>
+    </div>
+    <div class="quick-picks">
+      <span class="quick-label">try:</span>
+      <button class="chip" onclick="quickSearch('onions')">onions</button>
+      <button class="chip" onclick="quickSearch('bread')">bread</button>
+      <button class="chip" onclick="quickSearch('eggs')">eggs</button>
+      <button class="chip" onclick="quickSearch('milk')">milk</button>
+      <button class="chip" onclick="quickSearch('bananas')">bananas</button>
+      <button class="chip" onclick="quickSearch('rice')">rice</button>
+      <button class="chip" onclick="quickSearch('chicken')">chicken</button>
+      <button class="chip" onclick="quickSearch('tomatoes')">tomatoes</button>
+    </div>
+  </div>
+
+  <div class="notice" id="browserNotice">
+    <strong>Popups were blocked.</strong> Allow popups for this site, or tap each store below individually.
+  </div>
+
+  <!-- TIER 1 -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title-group">
+        <span class="section-num">№ 01</span>
+        <div>
+          <div class="section-title">The <span class="mark">Reliable</span> Ones</div>
+          <div class="section-sub">Real shelf prices · no login required</div>
+        </div>
+      </div>
+      <button class="section-toggle" onclick="toggleTier(1)">Toggle All</button>
+    </div>
+    <div class="stores-grid" id="tier1"></div>
+  </section>
+
+  <!-- TIER 2 -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title-group">
+        <span class="section-num">№ 02</span>
+        <div>
+          <div class="section-title">The <span class="mark">Instacart</span> Tier</div>
+          <div class="section-sub">Prices visible · marked up roughly 10–15%</div>
+        </div>
+      </div>
+      <button class="section-toggle" onclick="toggleTier(2)">Toggle All</button>
+    </div>
+    <div class="stores-grid" id="tier2"></div>
+  </section>
+
+  <!-- TIER 3 -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-title-group">
+        <span class="section-num">№ 03</span>
+        <div>
+          <div class="section-title">The <span class="mark">Gated</span> Club</div>
+          <div class="section-sub">Membership login required to see prices</div>
+        </div>
+      </div>
+      <button class="section-toggle" onclick="toggleTier(3)">Toggle All</button>
+    </div>
+    <div class="stores-grid" id="tier3"></div>
+  </section>
+
+  <!-- RECENT -->
+  <div class="recent-section" id="recentSection" style="display:none;">
+    <div class="recent-header">
+      <div class="recent-title">Recent Searches</div>
+      <button class="clear-btn" onclick="clearRecent()">clear all</button>
+    </div>
+    <div class="recent-list" id="recentList"></div>
+  </div>
+
+  <!-- COLOPHON -->
+  <div class="colophon">
+    Built with care · Runs entirely in your browser · No data leaves your device
+    <div class="small">An independent publication</div>
+  </div>
+
+</div>
+
+<script>
+  const STORES = [
+    // Tier 1 — Real prices, no login
+    { key: 'walmart', tier: 1, name: 'Walmart', mark: 'W', accent: '#0071ce',
+      note: 'Real shelf prices, visible without login. The workhorse.',
+      url: q => `https://www.walmart.com/search?q=${encodeURIComponent(q)}` },
+    { key: 'target', tier: 1, name: 'Target', mark: 'T', accent: '#cc0000',
+      note: 'Online prices match in-store. Clean experience.',
+      url: q => `https://www.target.com/s?searchTerm=${encodeURIComponent(q)}` },
+    { key: 'sams', tier: 1, name: "Sam's Club", mark: 'S', accent: '#0067a0',
+      note: 'Member prices visible without logging in.',
+      url: q => `https://www.samsclub.com/s/${encodeURIComponent(q)}` },
+    { key: 'kroger', tier: 1, name: 'Kroger', mark: 'K', accent: '#004990',
+      note: 'Prices shown, may ask for your zip code first.',
+      url: q => `https://www.kroger.com/search?query=${encodeURIComponent(q)}` },
+    { key: 'wholefoods', tier: 1, name: 'Whole Foods', mark: '🌱', accent: '#00674b',
+      note: 'Searched via Amazon, real prices shown.',
+      url: q => `https://www.amazon.com/s?k=${encodeURIComponent(q)}&i=wholefoods` },
+    { key: 'amazonfresh', tier: 1, name: 'Amazon Fresh', mark: 'a', accent: '#ff9900',
+      note: 'Prime helpful for delivery, but prices are public.',
+      url: q => `https://www.amazon.com/s?k=${encodeURIComponent(q)}&i=amazonfresh` },
+
+    // Tier 2 — Via Instacart
+    { key: 'sprouts', tier: 2, name: 'Sprouts', mark: 'S', accent: '#4a7c2e',
+      note: 'Via Instacart. Good for organic produce and specialty.',
+      url: q => `https://www.instacart.com/store/sprouts/search/${encodeURIComponent(q)}` },
+    { key: 'crest', tier: 2, name: 'Crest Foods', mark: '✦', accent: '#c41e3a',
+      note: 'Via Instacart. Oklahoma only — known for rock-bottom prices.',
+      url: q => `https://www.instacart.com/store/crest-foods-marketplace/search/${encodeURIComponent(q)}` },
+    { key: 'aldi', tier: 2, name: 'Aldi', mark: 'A', accent: '#ff7800',
+      note: 'Via Instacart. Selection is limited vs in-store.',
+      url: q => `https://www.instacart.com/store/aldi/search/${encodeURIComponent(q)}` },
+    { key: 'publix', tier: 2, name: 'Publix', mark: 'P', accent: '#007a33',
+      note: 'Via Instacart. Southeast US only, not OKC.',
+      url: q => `https://www.instacart.com/store/publix/search/${encodeURIComponent(q)}` },
+
+    // Tier 3 — Login required
+    { key: 'costco', tier: 3, name: 'Costco', mark: 'C', accent: '#005dab',
+      note: 'Log in as a member to see any prices at all.',
+      url: q => `https://www.costco.com/CatalogSearch?keyword=${encodeURIComponent(q)}` },
+  ];
+
+  const DEFAULT_ENABLED = ['walmart', 'target', 'sams', 'kroger'];
+  let enabled = JSON.parse(localStorage.getItem('tg_enabled') || 'null') || DEFAULT_ENABLED;
+  let recentSearches = JSON.parse(localStorage.getItem('tg_recent') || '[]');
+
+  function saveEnabled() {
+    localStorage.setItem('tg_enabled', JSON.stringify(enabled));
+    updateCount();
+  }
+
+  function updateCount() {
+    document.getElementById('enabledCount').textContent = enabled.length;
+  }
+
+  function renderStores() {
+    [1, 2, 3].forEach(tier => {
+      const container = document.getElementById(`tier${tier}`);
+      const stores = STORES.filter(s => s.tier === tier);
+      container.innerHTML = stores.map((s, i) => {
+        const isEnabled = enabled.includes(s.key);
+        return `
+          <div class="store-card ${isEnabled ? 'enabled' : 'disabled'}"
+               style="--accent: ${s.accent}; animation-delay: ${i * 0.04}s;"
+               onclick="handleCardClick(event, '${s.key}')">
+            <div class="store-top">
+              <div class="store-mark" style="background: ${s.accent};">${s.mark}</div>
+              <label class="toggle" onclick="event.stopPropagation();">
+                <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleStore('${s.key}')">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="store-name">${s.name}</div>
+            <div class="store-note">${s.note}</div>
+            <div class="store-action">
+              <span class="store-meta">${isEnabled ? 'included' : 'skipped'}</span>
+              <button class="store-go" onclick="event.stopPropagation(); searchStore('${s.key}')">
+                Open <span class="arrow">→</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    });
+    updateCount();
+  }
+
+  function handleCardClick(event, key) {
+    // Clicking the card (not the toggle or button) toggles inclusion
+    toggleStore(key);
+  }
+
+  function toggleStore(key) {
+    if (enabled.includes(key)) enabled = enabled.filter(k => k !== key);
+    else enabled.push(key);
+    saveEnabled();
+    renderStores();
+  }
+
+  function toggleTier(tier) {
+    const keys = STORES.filter(s => s.tier === tier).map(s => s.key);
+    const allOn = keys.every(k => enabled.includes(k));
+    if (allOn) enabled = enabled.filter(k => !keys.includes(k));
+    else keys.forEach(k => { if (!enabled.includes(k)) enabled.push(k); });
+    saveEnabled();
+    renderStores();
+  }
+
+  function getQuery() { return document.getElementById('searchInput').value.trim(); }
+  function getStore(key) { return STORES.find(s => s.key === key); }
+
+  function saveRecent(q) {
+    recentSearches = recentSearches.filter(r => r.toLowerCase() !== q.toLowerCase());
+    recentSearches.unshift(q);
+    if (recentSearches.length > 12) recentSearches = recentSearches.slice(0, 12);
+    localStorage.setItem('tg_recent', JSON.stringify(recentSearches));
+    renderRecent();
+  }
+
+  function clearRecent() {
+    if (!confirm('Clear all recent searches?')) return;
+    recentSearches = [];
+    localStorage.removeItem('tg_recent');
+    renderRecent();
+  }
+
+  function renderRecent() {
+    const section = document.getElementById('recentSection');
+    const list = document.getElementById('recentList');
+    if (recentSearches.length === 0) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+    list.innerHTML = recentSearches.map(q =>
+      `<button class="recent-chip" onclick="quickSearch('${q.replace(/'/g, "\\'")}')">${escapeHtml(q)}</button>`
+    ).join('');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function quickSearch(q) {
+    document.getElementById('searchInput').value = q;
+    searchAll();
+  }
+
+  function searchStore(key) {
+    const q = getQuery();
+    if (!q) {
+      document.getElementById('searchInput').focus();
+      document.getElementById('searchInput').placeholder = '← type an item first';
+      return;
+    }
+    saveRecent(q);
+    window.open(getStore(key).url(q), '_blank');
+  }
+
+  function searchAll() {
+    const q = getQuery();
+    if (!q) {
+      document.getElementById('searchInput').focus();
+      document.getElementById('searchInput').placeholder = '← type an item first';
+      return;
+    }
+    if (enabled.length === 0) {
+      alert('Enable at least one store by tapping a card or its toggle.');
+      return;
+    }
+    saveRecent(q);
+
+    const notice = document.getElementById('browserNotice');
+    notice.classList.remove('show');
+
+    const enabledStores = STORES.filter(s => enabled.includes(s.key));
+    let firstWindow = null;
+    enabledStores.forEach((store, i) => {
+      setTimeout(() => {
+        const w = window.open(store.url(q), '_blank');
+        if (i === 0) firstWindow = w;
+      }, i * 100);
+    });
+
+    setTimeout(() => {
+      if (!firstWindow || firstWindow.closed || typeof firstWindow.closed === 'undefined') {
+        notice.classList.add('show');
+      }
+    }, enabledStores.length * 100 + 200);
+  }
+
+  // Today's date in masthead
+  function setDate() {
+    const d = new Date();
+    const opts = { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' };
+    const str = d.toLocaleDateString('en-US', opts).toUpperCase();
+    document.getElementById('todayDate').textContent = str;
+  }
+
+  document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') searchAll();
+  });
+
+  setDate();
+  renderStores();
+  renderRecent();
+</script>
+</body>
+</html>
